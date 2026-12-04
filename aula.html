@@ -125,6 +125,9 @@ details.card[open] .tog::after{content:"Ocultar detalles"}
 .vm-c{display:flex;align-items:center;gap:8px;padding:2px 8px;background:var(--navy)}
 .vm-c input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
 .vm-c span{font-size:13px;white-space:nowrap;color:rgba(255,255,255,.75)}
+/* talleres grabados y registro */
+input[type=text],input[type=tel]{width:100%;height:50px;border:1.5px solid #d1d5db;border-radius:12px;padding:0 16px;font:16px var(--font);color:var(--text);background:#fff}
+@media(max-width:600px){.seg button{padding:10px 12px;font-size:13px}}
 @media(max-width:600px){.nav{padding:12px 16px}.w{padding-top:24px}.acts{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -145,17 +148,30 @@ details.card[open] .tog::after{content:"Ocultar detalles"}
       <p class="err" id="lerr" role="alert"></p>
       <button class="btn" id="lgo" type="submit">Entrar</button>
       <div class="help"><b>¿Perdiste tu mail o tu contraseña?</b> <a id="olvide" href="#" target="_blank" rel="noopener">Escribime por WhatsApp</a> y te los vuelvo a enviar.</div>
-      <p class="note" style="margin-top:16px;text-align:center">¿Todavía no tenés cuenta? <a href="./" style="color:var(--accent2);font-weight:700">Elegí tu taller y anotate</a></p>
+      <p class="note" style="margin-top:16px;text-align:center">¿Todavía no tenés cuenta? <a href="#" id="irReg" style="color:var(--accent2);font-weight:700">Creá tu cuenta</a> para comprar talleres grabados, o <a href="./" style="color:var(--accent2);font-weight:700">elegí un taller en vivo</a>.</p>
     </form>
   </div>
 
+  <div id="vReg" hidden>
+    <form class="box" id="fReg">
+      <h1>Crear cuenta</h1>
+      <p style="margin:0;color:var(--muted);font-size:16px">Creá tu cuenta para comprar talleres grabados y entrar a Mi aula.</p>
+      <label class="fld" for="rn"><span>Nombre completo</span><input id="rn" type="text" autocomplete="name" required></label>
+      <label class="fld" for="rw"><span>WhatsApp</span><input id="rw" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Ej: 3492 123456"></label>
+      <label class="fld" for="rm"><span>Mail</span><input id="rm" type="email" autocomplete="email" required placeholder="tumail@ejemplo.com"></label>
+      <div class="fld"><label for="rc"><span>Elegí una contraseña</span></label><div class="pw"><input id="rc" type="password" autocomplete="new-password" required placeholder="Mínimo 8 caracteres"><button type="button" class="eye" id="eye2" aria-label="Mostrar contraseña" aria-pressed="false"></button></div></div>
+      <p class="err" id="rerr" role="alert"></p>
+      <button class="btn" id="rgo" type="submit">Crear mi cuenta</button>
+      <p class="note" style="margin-top:16px;text-align:center">¿Ya tenés cuenta? <a href="#" id="irLog" style="color:var(--accent2);font-weight:700">Ingresá</a></p>
+    </form>
+  </div>
   <div id="vAula" hidden>
     <h1 id="hola">Hola</h1>
     <p class="lead">Acá tenés tus talleres y tu academia, con grabaciones, material y certificados.</p>
     <div class="bar">
       <div class="seg" role="tablist" aria-label="Secciones">
         <button type="button" role="tab" id="tTal" aria-selected="true">Talleres</button>
-        <button type="button" role="tab" id="tAca" aria-selected="false">Academia</button>
+        <button type="button" role="tab" id="tAca" aria-selected="false">Academia</button><button type="button" role="tab" id="tGra" aria-selected="false">Talleres grabados</button>
       </div>
       <label class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar tu taller o curso…" autocomplete="off" aria-label="Buscar"></label>
     </div>
@@ -225,9 +241,9 @@ function money(n,mon){
 
 /* ---------- Pantallas ---------- */
 function showLogin(msg){
-  $('vAula').hidden=true;$('vLogin').hidden=false;$('salir').hidden=true;$('lerr').textContent=msg||'';
+  $('vAula').hidden=true;$('vLogin').hidden=false;$('salir').hidden=true;$('lerr').textContent=msg||'';if(location.hash==='#registro'&&!msg)modoReg(true);else $('vReg').hidden=true;
 }
-function showAula(){$('vLogin').hidden=true;$('vAula').hidden=false;$('salir').hidden=false}
+function showAula(){$('vLogin').hidden=true;$('vReg').hidden=true;$('vAula').hidden=false;$('salir').hidden=false}
 var IC={
   play:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>',
   pdf:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
@@ -243,7 +259,7 @@ function card(r,i){
   var pagado=(r.estado==='pago'||r.estado==='entregado'),vivo=(r.modalidad!=='grabacion'),pas=esPasado(r),prox=!pas&&vivo;
   var chips='<span class="chip">'+(vivo?'En vivo + grabación':'Solo grabación')+'</span>'+
     (pagado?'<span class="chip ok">'+(vivo&&!pas?'Lugar reservado':'Pago confirmado')+'</span>':'<span class="chip warn">Pendiente de pago</span>');
-  var h='<details class="card'+(prox&&pagado?' next':'')+'"><summary>'+
+  var h='<details class="card'+(prox&&pagado?' next':'')+'"'+(ABRIR===r.taller?' open':'')+'><summary>'+
     '<div class="tbox"><div class="ct">'+esc(r.taller)+'</div>'+
     (r.fecha?'<div class="fecha">'+IC.cal+'<span>'+esc(r.fecha)+(pas?' · Terminado':'')+'</span></div>':'')+'</div>'+
     '<span class="tog"></span></summary><div class="body"><div class="chips">'+chips+'</div>';
@@ -271,7 +287,7 @@ function orden(a,b){
   if(fa)return -1;if(fb)return 1;return 0;
 }
 function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
-var TAB=(location.hash==='#academia')?'academia':'talleres';
+var TAB=(location.hash==='#academia')?'academia':(location.hash==='#grabados'?'grabados':'talleres');
 /* ---------- Academia ---------- */
 var ACA=null,ACAERR=false;
 function miAcademia(){
@@ -331,10 +347,11 @@ function academiaHtml(q){
 function pintar(){
   $('hola').textContent='Hola'+(NOMBRE?', '+NOMBRE.split(' ')[0]:'');
   $('tTal').setAttribute('aria-selected',String(TAB==='talleres'));
-  $('tAca').setAttribute('aria-selected',String(TAB==='academia'));
+  $('tAca').setAttribute('aria-selected',String(TAB==='academia'));$('tGra').setAttribute('aria-selected',String(TAB==='grabados'));
   var q=norm($('q').value.trim());
-  $('q').placeholder=TAB==='talleres'?'Buscar tu taller…':'Buscar tu módulo o clase…';
+  $('q').placeholder=TAB==='talleres'?'Buscar tu taller…':(TAB==='grabados'?'Buscar un taller grabado…':'Buscar tu módulo o clase…');
   var h='';
+  if(TAB==='grabados'){$('cont').innerHTML=grabadosHtml(q);return}
   if(TAB==='academia'){$('cont').innerHTML=academiaHtml(q);return}
   var prox=[],pas=[];
   ROWS.forEach(function(r,i){
@@ -347,12 +364,12 @@ function pintar(){
   }
   if(!q||prox.length)h+='<h2>Tus próximos talleres</h2>'+(prox.length?'<div class="grid">'+prox.map(function(r){return card(r,r._i)}).join('')+'</div>':'<div class="empty" style="margin-bottom:36px">Todavía no tenés talleres próximos.</div>');
   if(pas.length)h+='<h2>Talleres que hiciste</h2><div class="grid">'+pas.map(function(r){return card(r,r._i)}).join('')+'</div>';
-  if(!q)h+='<div class="more"><a href="./">Anotarme a otro taller</a></div>';
+  if(!q)h+='<div class="more"><a href="./">Anotarme a otro taller</a> <a href="#grabados" data-irgra="1" style="margin-left:8px">Comprar un taller grabado</a></div>';
   $('cont').innerHTML=h;
 }
 function cargar(){
   $('cont').innerHTML='<div class="empty">Cargando tu aula…</div>';
-  return miAula().then(function(d){ROWS=Array.isArray(d)?d:[];pintar();cargarAcademia()}).catch(function(e){
+  return miAula().then(function(d){ROWS=Array.isArray(d)?d:[];pintar();cargarAcademia();cargarGrabados()}).catch(function(e){
     if(e&&e.message==='AUTH'){clearSes();showLogin('La sesión venció. Entrá de nuevo.');return}
     $('cont').innerHTML='<div class="empty">No pudimos cargar tu aula. Revisá tu conexión y <a href="#" id="reint" style="color:var(--accent2);font-weight:700">probá de nuevo</a>.</div>';
   });
@@ -515,6 +532,118 @@ $('fLogin').addEventListener('submit',function(e){
     .catch(function(er){$('lerr').textContent=(er.status===400||er.status===401)?'Mail o contraseña incorrectos.':'No se pudo conectar. Probá de nuevo.'})
     .then(function(){$('lgo').disabled=false;$('lgo').textContent='Entrar'});
 });
+/* ---------- Talleres grabados + crear cuenta ---------- */
+var PRECIO_GRAB=15000, PRECIO_GRAB_USD=12;   // precio de un taller grabado: pesos / dólares
+var GRAB=null,GERR=false,GCUR='ARS',ABRIR='';
+function modoReg(on){$('vReg').hidden=!on;$('vLogin').hidden=on;if(on)$('rerr').textContent=''}
+function cargarGrabados(){
+  return token().then(function(tk){
+    return fetch(SB_URL+'/rest/v1/rpc/talleres_grabados',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:'{}'});
+  }).then(function(r){
+    if(r.status===401)throw new Error('AUTH');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(d){GRAB=Array.isArray(d)?d:[];GERR=false;pintar()}).catch(function(e){
+    if(e&&e.message==='AUTH'){clearSes();showLogin('La sesión venció. Entrá de nuevo.');return}
+    GRAB=null;GERR=true;pintar();
+  });
+}
+function grabadosHtml(q){
+  if(GERR)return '<div class="empty">No pudimos cargar los talleres grabados. Revisá tu conexión y <a href="#" id="reintG" style="color:var(--accent2);font-weight:700">probá de nuevo</a>.</div>';
+  if(!GRAB)return '<div class="empty">Cargando talleres grabados…</div>';
+  var pr=GCUR==='USD'?PRECIO_GRAB_USD:PRECIO_GRAB,tengo=ROWS.map(function(r){return norm(r.taller)});
+  var h='<div style="margin:0 0 16px"><div class="seg" role="group" aria-label="Moneda"><button type="button" data-gcur="ARS" aria-selected="'+(GCUR==='ARS')+'">Pesos (ARS)</button><button type="button" data-gcur="USD" aria-selected="'+(GCUR==='USD')+'">Dólares (USD)</button></div></div>';
+  if(!GRAB.length)return h+'<div class="empty">Todavía no hay talleres grabados para comprar. Pronto los vas a ver acá.</div>';
+  var lst=GRAB.map(function(g,i){return {g:g,i:i}}).filter(function(x){return !q||norm(x.g.nombre).indexOf(q)>=0});
+  if(!lst.length)return h+'<div class="empty">No encontramos ningún taller grabado con “'+esc($('q').value.trim())+'”.</div>';
+  return h+'<div class="grid">'+lst.map(function(x){
+    var g=x.g,own=tengo.indexOf(norm(g.nombre))>=0;
+    return '<div class="card"><div class="tbox" style="margin-bottom:14px"><div class="ct">'+esc(g.nombre)+'</div>'+
+      (g.fecha?'<div class="fecha">'+IC.cal+'<span>'+esc(g.fecha)+'</span></div>':'')+'</div>'+
+      '<div class="body"><div class="chips"><span class="chip">Taller grabado</span>'+(own?'<span class="chip ok">Ya lo tenés</span>':'')+'</div>'+
+      (own?'<div class="acts"><div class="act off wide">'+IC.lock+'<span>Ya está en tu aula, en la pestaña Talleres</span></div></div>':
+        '<div class="pay">Precio: <b>'+esc(money(pr,GCUR))+'</b> · pago por transferencia. Reservás tu lugar y te paso los datos de pago por WhatsApp.</div>'+
+        '<div class="acts"><button type="button" class="act main wide" data-buy="'+x.i+'">'+IC.play+'<span>Quiero este taller grabado</span></button></div>')+
+      '</div></div>';
+  }).join('')+'</div>';
+}
+function perfilCuenta(){
+  return token().then(function(tk){
+    return fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tk}}).then(function(r){
+      if(r.status===401)throw new Error('AUTH');
+      return r.json();
+    }).then(function(u){
+      var m=(u&&u.user_metadata)||{};
+      return {tk:tk,uid:u.id,email:u.email||'',nombre:m.nombre||NOMBRE||'',whatsapp:m.whatsapp||''};
+    });
+  });
+}
+function comprarGrabado(i,btn){
+  var g=GRAB&&GRAB[+i];if(!g)return;
+  var antes=btn.innerHTML,gcur=GCUR,pr=gcur==='USD'?PRECIO_GRAB_USD:PRECIO_GRAB;
+  btn.disabled=true;btn.innerHTML='<span>Reservando tu lugar…</span>';
+  perfilCuenta().then(function(p){
+    if(p.whatsapp.replace(/\D/g,'').length<8){
+      var w=window.prompt('Escribí tu número de WhatsApp para coordinar el pago:')||'';
+      if(w.replace(/\D/g,'').length<8)throw new Error('SINWA');
+      p.whatsapp=w.trim();
+    }
+    return fetch(SB_URL+'/rest/v1/inscripciones',{method:'POST',
+      headers:{apikey:SB_KEY,Authorization:'Bearer '+p.tk,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify([{taller:g.nombre,nombre:p.nombre,email:p.email,whatsapp:p.whatsapp,modalidad:'grabacion',precio:pr,moneda:gcur,user_id:p.uid}])
+    }).then(function(r){
+      if(r.status===401)throw new Error('AUTH');
+      if(!r.ok)throw new Error('HTTP '+r.status);
+    });
+  }).then(function(){ABRIR=g.nombre;TAB='talleres';return cargar()}).then(function(){window.scrollTo(0,0)})
+  .catch(function(e){
+    btn.disabled=false;btn.innerHTML=antes;
+    if(e&&e.message==='AUTH'){clearSes();showLogin('La sesión venció. Entrá de nuevo.');return}
+    if(e&&e.message==='SINWA')return;
+    alert('No pudimos reservar el taller. Probá de nuevo o escribime por WhatsApp.');
+  });
+}
+$('tGra').addEventListener('click',function(){TAB='grabados';pintar();cargarGrabados()});
+$('irReg').addEventListener('click',function(e){e.preventDefault();modoReg(true)});
+$('irLog').addEventListener('click',function(e){e.preventDefault();modoReg(false)});
+ponerOjito('eye2','rc');
+$('fReg').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=$('rn').value.trim(),w=$('rw').value.trim(),m=$('rm').value.trim().toLowerCase(),c=$('rc').value,er=$('rerr'),b=$('rgo');
+  if(n.length<3){er.textContent='Escribí tu nombre completo.';return}
+  if(w.replace(/\D/g,'').length<8){er.textContent='Revisá tu número de WhatsApp.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){er.textContent='Revisá tu mail.';return}
+  if(c.length<8){er.textContent='La contraseña tiene que tener al menos 8 caracteres.';return}
+  er.textContent='';b.disabled=true;b.textContent='Creando tu cuenta…';
+  fetch(SB_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:m,password:c,data:{nombre:n,whatsapp:w}})})
+    .then(function(r){return r.text().then(function(t){
+      var j={};try{j=t?JSON.parse(t):{}}catch(x){}
+      if(!r.ok){var x2=new Error(j.msg||j.error_description||'Error');x2.code=j.error_code||j.code||'';throw x2}
+      return j;
+    })})
+    .then(function(d){
+      if(!d.access_token)throw new Error('CONFIRMAR');
+      saveSes(d);TAB='grabados';$('rc').value='';start();
+    })
+    .catch(function(x){
+      b.disabled=false;b.textContent='Crear mi cuenta';
+      if(x&&(x.code==='user_already_exists'||/already registered|already been registered|already exists/i.test(x.message))){
+        modoReg(false);$('mail').value=m;$('lerr').textContent='Ese mail ya tiene una cuenta. Ingresá con tu contraseña.';
+      }else if(x&&x.message==='CONFIRMAR')er.textContent='Te enviamos un mail para confirmar tu cuenta. Confirmalo y después ingresá a Mi aula.';
+      else er.textContent='No pudimos crear tu cuenta. Probá de nuevo en un rato o escribime por WhatsApp.';
+    });
+});
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var gc=t.closest('[data-gcur]');
+  if(gc){GCUR=gc.getAttribute('data-gcur');pintar();return}
+  var by=t.closest('[data-buy]');
+  if(by){comprarGrabado(by.getAttribute('data-buy'),by);return}
+  var ig=t.closest('[data-irgra]');
+  if(ig){e.preventDefault();TAB='grabados';pintar();cargarGrabados();window.scrollTo(0,0);return}
+  if(t.id==='reintG'){e.preventDefault();GERR=false;GRAB=null;pintar();cargarGrabados()}
+});
+
 $('q').addEventListener('input',function(){if(ROWS)pintar()});
 $('tTal').addEventListener('click',function(){TAB='talleres';pintar()});
 $('tAca').addEventListener('click',function(){TAB='academia';pintar()});
