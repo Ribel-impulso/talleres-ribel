@@ -368,7 +368,7 @@ function pintar(){
   if(q&&!prox.length&&!pas.length){
     $('cont').innerHTML='<div class="empty">No encontramos ningún taller con “'+esc($('q').value.trim())+'”.</div>';return;
   }
-  if(!q||prox.length)h+='<h2>Tus próximos talleres</h2>'+(prox.length?'<div class="grid">'+prox.map(function(r){return card(r,r._i)}).join('')+'</div>':'<div class="empty" style="margin-bottom:36px">Todavía no tenés talleres próximos.</div>');
+  if(!q||prox.length)h+='<h2>Tus próximos talleres</h2>'+(prox.length?'<div class="grid">'+prox.map(function(r){return card(r,r._i)}).join('')+'</div>':'<div class="empty" style="margin-bottom:36px">Todavía no tenés talleres próximos.<div style="margin-top:12px"><a class="btn" style="display:inline-flex;width:auto" href="./#talleres">Ver el próximo taller</a></div></div>');
   if(pas.length)h+='<h2>Talleres que hiciste</h2><div class="grid">'+pas.map(function(r){return card(r,r._i)}).join('')+'</div>';
   if(!q)h+='<div class="more"><a href="./">Anotarme a otro taller</a> <a href="#grabados" data-irgra="1" style="margin-left:8px">Comprar un taller grabado</a></div>';
   $('cont').innerHTML=h;
@@ -539,7 +539,8 @@ $('fLogin').addEventListener('submit',function(e){
     .then(function(){$('lgo').disabled=false;$('lgo').textContent='Entrar'});
 });
 /* ---------- Talleres grabados + crear cuenta ---------- */
-var PRECIO_GRAB=15000, PRECIO_GRAB_USD=12;   // precio de un taller grabado: pesos / dólares
+var PRECIO_GRAB=15000, PRECIO_GRAB_USD=14, PRECIO_GRAB2=13500, PRECIO_GRAB2_USD=12;   // segundo valor: si ya hizo otro taller
+function precioGrab(c){var otra=ROWS.length>0;return c==='USD'?(otra?PRECIO_GRAB2_USD:PRECIO_GRAB_USD):(otra?PRECIO_GRAB2:PRECIO_GRAB)}   // precio de un taller grabado: pesos / dólares
 var GRAB=null,GERR=false,GCUR='ARS',ABRIR='';
 function modoReg(on){$('vReg').hidden=!on;$('vLogin').hidden=on;if(on)$('rerr').textContent=''}
 function cargarGrabados(){
@@ -557,7 +558,7 @@ function cargarGrabados(){
 function grabadosHtml(q){
   if(GERR)return '<div class="empty">No pudimos cargar los talleres grabados. Revisá tu conexión y <a href="#" id="reintG" style="color:var(--accent2);font-weight:700">probá de nuevo</a>.</div>';
   if(!GRAB)return '<div class="empty">Cargando talleres grabados…</div>';
-  var pr=GCUR==='USD'?PRECIO_GRAB_USD:PRECIO_GRAB,tengo=ROWS.map(function(r){return norm(r.taller)});
+  var pr=precioGrab(GCUR),tengo=ROWS.map(function(r){return norm(r.taller)});
   var h='<div style="margin:0 0 16px"><div class="seg" role="group" aria-label="Moneda"><button type="button" data-gcur="ARS" aria-selected="'+(GCUR==='ARS')+'">Pesos (ARS)</button><button type="button" data-gcur="USD" aria-selected="'+(GCUR==='USD')+'">Dólares (USD)</button></div></div>';
   if(!GRAB.length)return h+'<div class="empty">Todavía no hay talleres grabados para comprar. Pronto los vas a ver acá.</div>';
   var lst=GRAB.map(function(g,i){return {g:g,i:i}}).filter(function(x){return !q||norm(x.g.nombre).indexOf(q)>=0});
@@ -586,7 +587,7 @@ function perfilCuenta(){
 }
 function comprarGrabado(i,btn){
   var g=GRAB&&GRAB[+i];if(!g)return;
-  var antes=btn.innerHTML,gcur=GCUR,pr=gcur==='USD'?PRECIO_GRAB_USD:PRECIO_GRAB;
+  var antes=btn.innerHTML,gcur=GCUR,pr=precioGrab(gcur);
   btn.disabled=true;btn.innerHTML='<span>Reservando tu lugar…</span>';
   perfilCuenta().then(function(p){
     if(p.whatsapp.replace(/\D/g,'').length<8){
