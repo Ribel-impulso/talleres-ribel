@@ -55,6 +55,8 @@ button,input{font-family:inherit}
 .chip { display:inline-block; background:#fff; color:var(--arena); font-weight:600; font-size:12px; padding:5px 11px; border-radius:99px; }
 
 /* proximo taller */
+.bloque-card.dest { border:2px solid var(--plum); box-shadow:0 6px 24px rgba(106,71,104,.28); }
+.bloque-card.dest .chip { background:var(--plum); color:#fff; font-weight:700; }
 .bloque-card { background:var(--arena-claro); border:1px solid var(--crema); border-radius:10px; padding:28px; display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center; margin-bottom:16px; }
 .bloque-info h3 { font-size:clamp(22px,3vw,28px); font-weight:700; line-height:1.2; margin:12px 0 10px; }
 .fechatag { display:inline-block; background:#fff; color:var(--arena-oscuro); font-size:14px; font-weight:600; border-radius:99px; padding:6px 14px; margin-bottom:14px; }
@@ -198,6 +200,7 @@ footer a { color:var(--arena-oscuro); text-decoration:none; font-weight:600; }
   </div>
 </div>
 
+<script src="talleres-data.js"></script>
 <script>
 var PRECIO = 15000;      // taller en vivo y grabación, pesos (primera vez)
 var PRECIO_USD = 14;     // primera vez, dólares
@@ -220,25 +223,7 @@ var HOY = hoyAR();
 var SUPABASE_URL = "https://ldvukasrgskzrmskrqde.supabase.co";
 var SUPABASE_KEY = "sb_publishable_ixATKY00uzUmtXd5JCerfw_qmSw5bsn";
 
-/* ======================================================================
-   TALLERES EN VIVO
-   Para sumar un taller nuevo: copiá un bloque { ... }, cambiá el nombre,
-   la fecha (año-mes-día), la hora y el temario, y pegalo en la lista.
-   La página muestra sola los 2 próximos y esconde los que ya pasaron.
-   El nombre tiene que ser igual al que cargaste en la tabla talleres.
-   ====================================================================== */
-var T = [
-  {n:"Masaje con piedras calientes", f:"2027-01-16", h:"16:30 hs", t:[]},
-  {n:"Protocolo de masaje facial con elementos", f:"2026-11-28", h:"14 hs", t:[
-    "Preparación y limpieza previa",
-    "Elementos de apoyo, uso e higiene",
-    "Secuencia de maniobras paso a paso",
-    "Contraindicaciones y precauciones",
-    "Cierre y cuidados posteriores"
-  ]}
-];
 
-var G = ["Masaje con vela de soja","Masaje con pulido corporal","Masaje circulatorio","Masaje facial con elementos"];
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -247,6 +232,14 @@ function fechaLarga(t){ var d = parseF(t.f); return DIAS[d.getDay()] + ' ' + d.g
 function fechaCorta(t){ var d = parseF(t.f); return d.getDate() + '/' + (d.getMonth()+1) + (t.h ? ' · ' + t.h : ''); }
 function price(){ return cur === 'USD' ? PRECIO_USD : PRECIO; }
 function price2(){ return cur === 'USD' ? PRECIO2_USD : PRECIO2; }
+var TIENE = false;   // true si la alumna ya pagó algún taller
+function precioEnr(){ return TIENE ? price2() : price(); }
+function tieneDe(tk){
+  return fetch(SUPABASE_URL + '/rest/v1/rpc/mi_aula', {method:'POST', headers:{'apikey':SUPABASE_KEY, 'Authorization':'Bearer ' + tk, 'Content-Type':'application/json'}, body:'{}'})
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(d){ TIENE = Array.isArray(d) && d.some(function(x){ return x.estado === 'pago' || x.estado === 'entregado'; }); })
+    .catch(function(){ TIENE = false; });
+}
 function priceA(){ return cur === 'USD' ? PRECIO_ACA_USD : PRECIO_ACA; }
 function money(n){
   var v = Math.round(n * 100) / 100;
@@ -278,7 +271,7 @@ function render(){
   }
   box.innerHTML = lst.map(function(t, k){
     var i = T.indexOf(t);
-    return '<div class="bloque-card"><div class="bloque-info">' +
+    return '<div class="bloque-card' + (k === 0 ? ' dest' : '') + '"><div class="bloque-info">' +
       '<span class="chip">' + (k === 0 ? 'Próximo taller en vivo' : 'Siguiente fecha') + '</span>' +
       '<h3>' + esc(t.n) + '</h3>' +
       '<p class="fechatag">' + esc(fechaLarga(t)) + '</p>' +
@@ -321,7 +314,7 @@ function openSheet(i){
   var h = esA ?
     '<ul><li>Academia Ribel <span style="color:var(--gris)">· pago único · acceso de por vida</span></li></ul><div class="r"><b>Total</b><b>' + esc(money(priceA())) + '</b></div>' :
     '<ul><li>' + esc(t.n) + ' <span style="color:var(--gris)">· en vivo · ' + esc(fechaCorta(t)) + '</span></li></ul>' +
-    '<div class="r"><b>Total</b><b>' + esc(money(price())) + '</b></div>';
+    '<div class="r"><b>Total</b><b>' + esc(money(precioEnr())) + '</b></div>';
   $('mt').textContent = esA ? 'Confirmá tu pedido' : 'Confirmá tu inscripción';
   $('res').innerHTML = h;
   $('err').textContent = '';
@@ -352,6 +345,7 @@ function openSheet(i){
     mailIn.readOnly = false;
     setModo(false);
   }
+  if(s && !esA){ tokenVigente().then(tieneDe).then(function(){ var b = $('res').querySelector('.r b:last-child'); if(b) b.textContent = money(precioEnr()); }).catch(function(){}); }
   if(s) $('yaBox').hidden = true;
   ov.hidden = false;
   if(!s) $('nombre').focus();
@@ -447,10 +441,13 @@ function pedirAcademia(c, nombre, whats, mail){
 
 function inscribir(c, nombre, whats, mail){
   if(selI === 'aca') return pedirAcademia(c, nombre, whats, mail);
+  return tieneDe(c.tk).then(function(){ return inscribir0(c, nombre, whats, mail); });
+}
+function inscribir0(c, nombre, whats, mail){
   var t = T[selI];
   var filas = [{
     taller: t.n, nombre: nombre, email: mail, whatsapp: whats,
-    modalidad: 'vivo', precio: price(), moneda: cur, user_id: c.uid
+    modalidad: 'vivo', precio: precioEnr(), moneda: cur, user_id: c.uid
   }];
   return fetch(SUPABASE_URL + '/rest/v1/inscripciones', {
     method:'POST',
