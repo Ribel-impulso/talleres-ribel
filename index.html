@@ -55,8 +55,16 @@ button,input{font-family:inherit}
 .chip { display:inline-block; background:#fff; color:var(--arena); font-weight:600; font-size:12px; padding:5px 11px; border-radius:99px; }
 
 /* proximo taller */
-.bloque-card.dest { border:2px solid var(--plum); box-shadow:0 6px 24px rgba(106,71,104,.28); }
-.bloque-card.dest .chip { background:var(--plum); color:#fff; font-weight:700; }
+.bloque-card.dest { border:0; background:linear-gradient(135deg,#5a3a58 0%,#7d557b 55%,#9b7099 100%); box-shadow:0 12px 34px rgba(106,71,104,.40); position:relative; overflow:hidden; }
+.bloque-card.dest:before { content:""; position:absolute; right:-60px; top:-60px; width:230px; height:230px; border-radius:50%; background:rgba(255,255,255,.10); pointer-events:none; }
+.bloque-card.dest:after { content:""; position:absolute; left:38%; bottom:-90px; width:170px; height:170px; border-radius:50%; background:rgba(255,255,255,.07); pointer-events:none; }
+.bloque-card.dest > * { position:relative; z-index:1; }
+.bloque-card.dest .chip { background:#fff; color:#5a3a58; font-weight:800; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:6px 12px; }
+.bloque-card.dest .chip:before { content:"\2605  "; color:#c9893f; }
+.bloque-card.dest h3 { color:#fff; font-size:clamp(26px,3.6vw,34px); }
+.bloque-card.dest .bloque-desc { color:#f3e9f3; }
+.bloque-card.dest .tem summary { color:#fff; }
+.bloque-card.dest .tem ul { color:#f3e9f3; }
 .bloque-card { background:var(--arena-claro); border:1px solid var(--crema); border-radius:10px; padding:28px; display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center; margin-bottom:16px; }
 .bloque-info h3 { font-size:clamp(22px,3vw,28px); font-weight:700; line-height:1.2; margin:12px 0 10px; }
 .fechatag { display:inline-block; background:#fff; color:var(--arena-oscuro); font-size:14px; font-weight:600; border-radius:99px; padding:6px 14px; margin-bottom:14px; }
